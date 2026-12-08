@@ -1,0 +1,15 @@
+{
+  "name": "Copy Counter",
+  "version": "0.1.0",
+  "manifest_version": 1,
+  "description": "Number the text on copied character tokens.",
+  "icon": "/icon.svg",
+  "background_url": "/background.html",
+  "action": {
+    "title": "Copy Counter",
+    "icon": "/icon.svg",
+    "popover": "/index.html",
+    "width": 256,
+    "height": 128
+  }
+}
