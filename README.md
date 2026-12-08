@@ -11,6 +11,10 @@ Open the **Copy Counter** action to change the settings for the room. Number seq
 
 The Owlbear Rodeo SDK reports new scene items. Copy Counter uses item metadata to identify a copy. The source token must be in an enabled scene long enough for Copy Counter to mark it before you copy it. Other operations that retain this metadata, such as Duplicate, can also trigger numbering.
 
+## Install in Owlbear Rodeo
+
+Add the [public manifest](https://ruslan-sh.github.io/owlbear-copy-counter/manifest.json) as a custom extension in your Owlbear Rodeo profile. Then enable **Copy Counter** in your room.
+
 ## Install for local use
 
 1. Run `npm ci` to install the dependencies.

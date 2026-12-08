@@ -1,0 +1,64 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: Set published manifest URLs
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const base = process.env.PAGES_URL.replace(/\/$/, '') + '/';
+          const manifest = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
+          const url = (path) => new URL(path.replace(/^\//, ''), base).href;
+          manifest.icon = url(manifest.icon);
+          manifest.background_url = url(manifest.background_url);
+          manifest.action.icon = url(manifest.action.icon);
+          manifest.action.popover = url(manifest.action.popover);
+          writeFileSync('dist/manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+          NODE
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
